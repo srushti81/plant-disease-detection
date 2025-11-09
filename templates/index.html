@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <title>🌿 Smart Plant Disease Detector | ಸ್ಮಾರ್ಟ್ ಸಸ್ಯ ರೋಗ ಪತ್ತೆ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { font-family: 'Poppins', sans-serif; }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #e3f9e5, #c8f7dc, #d8f3dc);
+      color: #1b5e20;
+      overflow-x: hidden;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    nav {
+      background: linear-gradient(90deg, #2e7d32, #43a047);
+      color: white;
+      padding: 12px 0;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    nav h2 {
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .hero h1 {
+      font-weight: 700;
+      color: #1b5e20;
+    }
+
+    .hero p {
+      color: #2e7d32;
+      font-size: 18px;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 25px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 30px;
+      margin-top: 20px;
+      transition: 0.4s ease;
+    }
+
+    .glass-card:hover { transform: translateY(-4px); }
+
+    .btn-green {
+      background: linear-gradient(45deg, #388e3c, #2e7d32);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 25px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-green:hover {
+      background: linear-gradient(45deg, #66bb6a, #43a047);
+      transform: scale(1.05);
+    }
+
+    video {
+      width: 100%;
+      border-radius: 15px;
+      border: 3px solid transparent;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .video-detected {
+      border-color: #00e676;
+      box-shadow: 0 0 20px #00e676aa;
+    }
+
+    .confidence-bar {
+      height: 15px;
+      background: #c8e6c9;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00c853, #76ff03);
+      width: 0%;
+      border-radius: 8px;
+      transition: width 1s ease;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 20px;
+      background: #2e7d32;
+      color: white;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <h2>🌿 Smart Plant Disease Detector | ಸ್ಮಾರ್ಟ್ ಸಸ್ಯ ರೋಗ ಪತ್ತೆ</h2>
+  </nav>
+
+  <section class="hero">
+    <h1>🌱 Detect Plant Diseases Instantly<br>ಸಸ್ಯ ರೋಗಗಳನ್ನು ತಕ್ಷಣ ಪತ್ತೆ ಮಾಡಿ</h1>
+    <p>Upload a leaf image or use your webcam to analyze and get detailed treatment plans in Kannada & English.</p>
+  </section>
+
+  <div class="container mb-5">
+    <div class="glass-card text-center">
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <button class="btn-green" onclick="document.getElementById('fileInput').click()">📤 Upload Image / ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ</button>
+      <button class="btn btn-outline-success" onclick="startWebcam()">📷 Open Camera / ಕ್ಯಾಮೆರಾ ಪ್ರಾರಂಭಿಸಿ</button>
+      <button class="btn btn-outline-secondary" onclick="resetPage()">🔄 Reset / ಪುನಃ ಪ್ರಾರಂಭಿಸಿ</button>
+
+      <div id="webcamContainer" class="mt-4" style="display:none;">
+        <video id="webcam" autoplay></video><br>
+        <button class="btn-green mt-2" onclick="captureImage()">📸 Capture & Detect / ಹಿಡಿದು ವಿಶ್ಲೇಷಿಸಿ</button>
+      </div>
+    </div>
+
+    <div id="resultContainer" class="glass-card mt-4" style="display:none;">
+      <h4 id="resultTitle" class="text-center fw-bold text-success"></h4>
+      <div class="confidence-bar"><div id="confidenceFill" class="confidence-fill"></div></div>
+      <p><b>📝 Description / ವಿವರಣೆ:</b> <span id="description"></span></p>
+      <p><b>⚠️ Symptoms / ಲಕ್ಷಣಗಳು:</b> <span id="symptoms"></span></p>
+      <p><b>💊 Treatment / ಚಿಕಿತ್ಸೆ:</b> <span id="treatment"></span></p>
+      <p><b>🏷️ Pesticide Brand / ಬ್ರ್ಯಾಂಡ್:</b> <span id="pesticideBrand"></span></p>
+      <p><b>📅 Weekly Plan / ವಾರದ ಯೋಜನೆ:</b> <span id="weeklyPlan"></span></p>
+      <p><b>🗓️ Monthly Plan / ತಿಂಗಳ ಯೋಜನೆ:</b> <span id="monthlyPlan"></span></p>
+      <p><b>💧 Dosage / ಸ್ಪ್ರೇ ಪ್ರಮಾಣ:</b> <span id="dosage"></span></p>
+
+      <div class="text-center mt-3">
+        <button class="btn-green" onclick="exportPlan()">💾 Save Treatment Plan / ಯೋಜನೆ ಉಳಿಸಿ</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    🌿 Designed by SmartAgro Team | Kannada + English | © 2025 All Rights Reserved
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const webcam = document.getElementById('webcam');
+    const webcamContainer = document.getElementById('webcamContainer');
+    const resultContainer = document.getElementById('resultContainer');
+    let videoStream = null, currentPlanText = "";
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      await uploadImage(file);
+    });
+
+    async function startWebcam() {
+      webcamContainer.style.display = 'block';
+      videoStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      webcam.srcObject = videoStream;
+    }
+
+    async function captureImage() {
+      const canvas = document.createElement('canvas');
+      canvas.width = webcam.videoWidth;
+      canvas.height = webcam.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(webcam, 0, 0);
+      webcam.classList.add("video-detected");
+
+      canvas.toBlob(async (blob) => {
+        await uploadImage(new File([blob], 'capture.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg');
+
+      setTimeout(stopWebcam, 1500);
+    }
+
+    function stopWebcam() {
+      if (videoStream) {
+        const tracks = videoStream.getTracks();
+        tracks.forEach(track => track.stop());
+        videoStream = null;
+        webcamContainer.style.display = 'none';
+      }
+    }
+
+    async function uploadImage(file) {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      Swal.fire({ title: '🧠 Detecting Disease / ರೋಗ ಪತ್ತೆ...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      const res = await fetch('/predict', { method: 'POST', body: formData });
+      const data = await res.json();
+      Swal.close();
+
+      if (data.success) showResult(data.prediction);
+      else Swal.fire('❌ Error', data.error || 'Detection failed / ಪತ್ತೆ ವಿಫಲವಾಗಿದೆ', 'error');
+    }
+
+    function showResult(pred) {
+      const info = getKannadaDiseaseDetails(pred.disease_info.name);
+      resultContainer.style.display = 'block';
+      document.getElementById('resultTitle').innerText = `🌱 ${pred.disease_info.name}`;
+      document.getElementById('description').innerText = info.description;
+      document.getElementById('symptoms').innerText = info.symptoms;
+      document.getElementById('treatment').innerText = info.treatment;
+      document.getElementById('pesticideBrand').innerText = info.pesticideBrand;
+      document.getElementById('weeklyPlan').innerText = info.weeklyPlan;
+      document.getElementById('monthlyPlan').innerText = info.monthlyPlan;
+      document.getElementById('dosage').innerText = info.dosage;
+
+      const conf = pred.confidence || 0;
+      document.getElementById('confidenceFill').style.width = `${conf}%`;
+
+      currentPlanText = `
+🌿 ರೋಗದ ಹೆಸರು: ${pred.disease_info.name}
+📝 ವಿವರಣೆ: ${info.description}
+⚠️ ಲಕ್ಷಣಗಳು: ${info.symptoms}
+💊 ಚಿಕಿತ್ಸೆ: ${info.treatment}
+🏷️ ಬ್ರ್ಯಾಂಡ್: ${info.pesticideBrand}
+📅 ವಾರದ ಯೋಜನೆ: ${info.weeklyPlan}
+🗓️ ತಿಂಗಳ ಯೋಜನೆ: ${info.monthlyPlan}
+💧 ಸ್ಪ್ರೇ ಪ್ರಮಾಣ: ${info.dosage}
+`;
+    }
+
+    async function exportPlan() {
+      const res = await fetch('/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan: currentPlanText, name: 'Plant_Treatment' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        Swal.fire('✅ Saved!', 'Treatment plan downloaded successfully.', 'success');
+        window.open(data.download_url, '_blank');
+      }
+    }
+
+    function resetPage() {
+      location.reload();
+    }
+
+    // Kannada disease descriptions 🌾
+    function getKannadaDiseaseDetails(name) {
+      const details = {
+        "Pepper__bell___Bacterial_spot": {
+          description: "ಈ ರೋಗವು ಬ್ಯಾಕ್ಟೀರಿಯಾದಿಂದ ಉಂಟಾಗುತ್ತದೆ. ಎಲೆಗಳ ಮೇಲೆ ಕಪ್ಪು ಅಥವಾ ಕಂದು ಬಣ್ಣದ ಚುಕ್ಕೆಗಳು ಕಾಣಿಸುತ್ತವೆ, ಅವು ನಿಧಾನವಾಗಿ ದೊಡ್ಡದಾಗಿ ಬೆಳೆದಂತೆ ಎಲೆಗಳು ಒಣಗುತ್ತವೆ.",
+          symptoms: "ಎಲೆಗಳಲ್ಲಿ ಕಪ್ಪು ಚುಕ್ಕೆಗಳು, ಹಳದಿ ಬಣ್ಣದ ಅಂಚುಗಳು ಮತ್ತು ಎಲೆ ಉದುರುವಿಕೆ.",
+          treatment: "ಕಾಪರ್ ಆಕ್ಸಿಕ್ಲೋರೈಡ್ ಅಥವಾ ಸ್ಟ್ರೆಪ್ಟೊಮೈಸಿನ್ ಸಲ್ಪೇಟ್ ಮಿಶ್ರಣವನ್ನು 15 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Indofil M-45 ಅಥವಾ Blitox-50 ಬಳಸಿ.",
+          weeklyPlan: "ಪ್ರತಿ 7 ದಿನಕ್ಕೊಮ್ಮೆ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಮೂರು ವಾರಗಳ ಕಾಲ ನಿರಂತರ ಸಿಂಪಡಣೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 30 ಗ್ರಾಂ ಮಿಶ್ರಣ ಬಳಸಿ."
+        },
+        "Pepper__bell___healthy": {
+          description: "ಈ ಬೆಳ್ಳುಳ್ಳಿ ಸಸ್ಯ ಸಂಪೂರ್ಣ ಆರೋಗ್ಯಕರವಾಗಿದೆ ಮತ್ತು ಯಾವುದೇ ರೋಗ ಲಕ್ಷಣಗಳಿಲ್ಲ. ಉತ್ತಮ ಬೆಳವಣಿಗೆಗಾಗಿ ಪೋಷಕಾಂಶ ಮತ್ತು ನೀರಿನ ಸರಿಯಾದ ನಿರ್ವಹಣೆ ಅಗತ್ಯ.",
+          symptoms: "ಹಸಿರು ಎಲೆಗಳು, ಬೆಳವಣಿಗೆ ಉತ್ತಮವಾಗಿದೆ.",
+          treatment: "ಯಾವುದೇ ಚಿಕಿತ್ಸೆ ಅಗತ್ಯವಿಲ್ಲ.",
+          pesticideBrand: "ಅಗತ್ಯವಿಲ್ಲ.",
+          weeklyPlan: "ಸಾಮಾನ್ಯ ನೀರಾವರಿ ಮತ್ತು ನ್ಯೂಟ್ರಿಯಂಟ್ ಸ್ಪ್ರೇ.",
+          monthlyPlan: "ಆರ್ಗ್ಯಾನಿಕ್ ಫರ್ಟಿಲೈಸರ್ ಬಳಸಿ.",
+          dosage: "ಅಗತ್ಯವಿಲ್ಲ."
+        },
+        "Potato___Early_blight": {
+          description: "Alternaria solani ಶಿಲೀಂಧ್ರದಿಂದ ಉಂಟಾಗುವ ಈ ರೋಗವು ಎಲೆಗಳ ಮೇಲೆ ಕಪ್ಪು ವಲಯಾಕಾರದ ಕಲೆಗಳನ್ನು ಉಂಟುಮಾಡುತ್ತದೆ.",
+          symptoms: "ಕಪ್ಪು ವಲಯಾಕಾರದ ಕಲೆಗಳು ಎಲೆಗಳ ಮೇಲೆ, ಎಲೆಗಳು ಒಣಗುತ್ತವೆ.",
+          treatment: "ಮ್ಯಾಂಕೊಝೆಬ್ ಅಥವಾ ಕ್ಲೋರೋಥಾಲೋನಿಲ್ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Indofil M-45 ಅಥವಾ Kavach.",
+          weeklyPlan: "ಪ್ರತಿ 10 ದಿನಕ್ಕೊಮ್ಮೆ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಮೂರೂ ಸಲ ಸಿಂಪಡಣೆ ಮಾಡಬೇಕು.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 25 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Potato___Late_blight": {
+          description: "Phytophthora infestans ಶಿಲೀಂಧ್ರದಿಂದ ಉಂಟಾಗುವ ಈ ರೋಗವು ಗಂಭೀರವಾಗಿದೆ ಮತ್ತು ಸಂಪೂರ್ಣ ಬೆಳೆ ಹಾನಿ ಉಂಟುಮಾಡಬಹುದು.",
+          symptoms: "ಎಲೆಗಳು ಕಪ್ಪಾಗಿ ಒಣಗುತ್ತವೆ, ಕಾಂಡ ಕಪ್ಪಾಗುತ್ತದೆ.",
+          treatment: "Ridomil Gold ಅಥವಾ Acrobat ಮಿಶ್ರಣ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Ridomil Gold, Acrobat.",
+          weeklyPlan: "10 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಬೆಳೆ ಅವಧಿಯಲ್ಲಿ ಎರಡು ಸಲ ಸಿಂಪಡಿಸಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 30 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Potato___healthy": {
+          description: "ಆಲೂಗಡ್ಡೆ ಸಸ್ಯ ಆರೋಗ್ಯಕರವಾಗಿದೆ. ಯಾವುದೇ ರೋಗ ಲಕ್ಷಣಗಳು ಇಲ್ಲ.",
+          symptoms: "ಎಲೆಗಳು ಹಸಿರು ಮತ್ತು ಸೊಗಸಾಗಿವೆ.",
+          treatment: "ಚಿಕಿತ್ಸೆ ಅಗತ್ಯವಿಲ್ಲ.",
+          pesticideBrand: "ಅಗತ್ಯವಿಲ್ಲ.",
+          weeklyPlan: "ನಿಯಮಿತ ನೀರಾವರಿ ಮತ್ತು ಪೋಷಕಾಂಶ ನಿರ್ವಹಣೆ.",
+          monthlyPlan: "ಆರ್ಗ್ಯಾನಿಕ್ ರಸಗೊಬ್ಬರ ಬಳಸಿ.",
+          dosage: "ಅಗತ್ಯವಿಲ್ಲ."
+        },
+        "Tomato_Bacterial_spot": {
+          description: "Xanthomonas ಬ್ಯಾಕ್ಟೀರಿಯಾ ಕಾರಣವಾಗುವ ಈ ರೋಗವು ಎಲೆಗಳಲ್ಲಿ ಸಣ್ಣ ಕಪ್ಪು ಕಲೆಗಳನ್ನು ಉಂಟುಮಾಡುತ್ತದೆ, ಬೆಳೆ ಬೆಳವಣಿಗೆಗೆ ಅಡ್ಡಿಯುಂಟುಮಾಡುತ್ತದೆ.",
+          symptoms: "ಎಲೆಗಳಲ್ಲಿ ಕಪ್ಪು ಚುಕ್ಕೆಗಳು ಮತ್ತು ಹಳದಿ ಅಂಚುಗಳು.",
+          treatment: "ಕಾಪರ್ ಆಕ್ಸಿಕ್ಲೋರೈಡ್ ಅಥವಾ ಸ್ಟ್ರೆಪ್ಟೊಮೈಸಿನ್ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Blitox ಅಥವಾ Copper Oxychloride.",
+          weeklyPlan: "ಪ್ರತಿ ವಾರ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "3 ವಾರಗಳ ಕಾಲ ನಿರಂತರವಾಗಿ ಮಾಡಬೇಕು.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 30 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Tomato_Early_blight": {
+          description: "Alternaria solani ಶಿಲೀಂಧ್ರದಿಂದ ಉಂಟಾಗುವ ಈ ರೋಗವು ಎಲೆಗಳಲ್ಲಿ ಕಪ್ಪು ವಲಯಾಕಾರದ ಕಲೆಗಳನ್ನು ಉಂಟುಮಾಡುತ್ತದೆ.",
+          symptoms: "ಎಲೆಗಳಲ್ಲಿ ಕಪ್ಪು ವಲಯಾಕಾರದ ಕಲೆಗಳು, ಎಲೆ ಉದುರುವಿಕೆ.",
+          treatment: "ಮ್ಯಾಂಕೊಝೆಬ್ ಅಥವಾ ಕ್ಲೋರೋಥಾಲೋನಿಲ್ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Indofil M-45 ಅಥವಾ Kavach.",
+          weeklyPlan: "7 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಮೂರು ಬಾರಿ ಪುನರಾವರ್ತನೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 25 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Tomato_Late_blight": {
+          description: "Phytophthora infestans ಶಿಲೀಂಧ್ರದಿಂದ ಉಂಟಾಗುವ ಈ ರೋಗವು ಟೊಮೆಟೊ ಬೆಳೆಗಳಿಗೆ ಗಂಭೀರ ಹಾನಿ ಉಂಟುಮಾಡುತ್ತದೆ.",
+          symptoms: "ಎಲೆ ಅಂಚುಗಳು ಕಪ್ಪಾಗಿ ಬದಲಾಗುತ್ತವೆ, ಎಲೆಗಳು ಒಣಗುತ್ತವೆ.",
+          treatment: "Ridomil Gold ಅಥವಾ Acrobat ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Ridomil Gold, Acrobat.",
+          weeklyPlan: "10 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಬೆಳೆ ಅವಧಿಯಲ್ಲಿ ಎರಡು ಬಾರಿ ಸಿಂಪಡಿಸಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 30 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Tomato_Leaf_Mold": {
+          description: "ಈ ರೋಗವು ಎಲೆಗಳ ಕೆಳಭಾಗದಲ್ಲಿ ಹಸಿರು ಬೂದು ಬಣ್ಣದ ಬೂದಿ ಮಾದರಿಯ ಚುಕ್ಕೆಗಳ ರೂಪದಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+          symptoms: "ಎಲೆಗಳ ಕೆಳಭಾಗದಲ್ಲಿ ಬೂದಿ ಮಾದರಿಯ ಚುಕ್ಕೆಗಳು.",
+          treatment: "ಮ್ಯಾಂಕೊಝೆಬ್ ಅಥವಾ ಕ್ಯಾಪ್ಟಾನ್ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Indofil M-45 ಅಥವಾ Kavach.",
+          weeklyPlan: "ಪ್ರತಿ ವಾರ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "3 ವಾರಗಳ ಕಾಲ ಸಿಂಪಡಣೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 25 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Tomato_Septoria_leaf_spot": {
+          description: "Septoria lycopersici ಶಿಲೀಂಧ್ರದಿಂದ ಉಂಟಾಗುವ ಈ ರೋಗವು ಎಲೆಗಳಲ್ಲಿ ಬಿಳಿ ಕಪ್ಪು ಕಲೆಗಳನ್ನು ಉಂಟುಮಾಡುತ್ತದೆ.",
+          symptoms: "ಬಿಳಿ ಕಪ್ಪು ಚುಕ್ಕೆಗಳು ಎಲೆಗಳಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+          treatment: "ಕಾಪರ್ ಆಧಾರಿತ ಫಂಗಿಸೈಡ್ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Blitox, Copper Oxychloride.",
+          weeklyPlan: "7 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಮೂರು ಬಾರಿ ಸಿಂಪಡಣೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 25 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Tomato_Spider_mites_Two_spotted_spider_mite": {
+          description: "ಈ ಕೀಟಗಳು ಎಲೆಗಳ ರಸವನ್ನು ಹೀರಿಕೊಳ್ಳುತ್ತವೆ, ಎಲೆಗಳು ಬಿಳಿ ಬಣ್ಣಕ್ಕೆ ತಿರುಗುತ್ತವೆ.",
+          symptoms: "ಎಲೆಗಳು ಬಿಳಿ ಬಣ್ಣಕ್ಕೆ ಬದಲಾಗುತ್ತವೆ, ಬೆಳವಣಿಗೆ ನಿಧಾನಗೊಳ್ಳುತ್ತದೆ.",
+          treatment: "ಅಬಾಮೆಕ್ಟಿನ್ ಅಥವಾ ಡಿಕೋಫೋಲ್ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Vertimec ಅಥವಾ Kelthane.",
+          weeklyPlan: "ಪ್ರತಿ 10 ದಿನಕ್ಕೊಮ್ಮೆ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಮೂರು ಬಾರಿ ಸಿಂಪಡಣೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 20 ಮಿಲಿ ಮಿಶ್ರಣ."
+        },
+        "Tomato__Target_Spot": {
+          description: "ಈ ಶಿಲೀಂಧ್ರ ರೋಗವು ಎಲೆಗಳಲ್ಲಿ ಗುರಿ ಮಾದರಿಯ ಕಲೆಗಳನ್ನು ಉಂಟುಮಾಡುತ್ತದೆ.",
+          symptoms: "ಎಲೆಗಳಲ್ಲಿ ಕಪ್ಪು ಗುರಿ ಮಾದರಿಯ ಕಲೆಗಳು.",
+          treatment: "ಕ್ಯಾಪ್ಟಾನ್ ಅಥವಾ ಮ್ಯಾಂಕೊಝೆಬ್ ಸಿಂಪಡಿಸಬೇಕು.",
+          pesticideBrand: "Indofil ಅಥವಾ Kavach.",
+          weeklyPlan: "7 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಮೂರು ಬಾರಿ ಸಿಂಪಡಣೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 25 ಗ್ರಾಂ ಮಿಶ್ರಣ."
+        },
+        "Tomato__Tomato_YellowLeaf__Curl_Virus": {
+          description: "ಈ ವೈರಲ್ ರೋಗವು ಎಲೆಗಳನ್ನು ಹಳದಿ ಬಣ್ಣದಾಗಿಸಿ ಮಡಚುತ್ತದೆ, ಬೆಳವಣಿಗೆ ಕುಂಠಿತವಾಗುತ್ತದೆ.",
+          symptoms: "ಎಲೆಗಳು ಹಳದಿಯಾಗುತ್ತವೆ, ಮಡಚುತ್ತವೆ.",
+          treatment: "ರೋಗವನ್ನು ನಿಯಂತ್ರಿಸಲು ಕೀಟನಾಶಕಗಳನ್ನು ಬಳಸಿ.",
+          pesticideBrand: "Imidacloprid ಅಥವಾ Thiamethoxam.",
+          weeklyPlan: "7 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಮೂರು ಬಾರಿ ಪುನರಾವರ್ತನೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 10 ಮಿಲಿ ಮಿಶ್ರಣ."
+        },
+        "Tomato__Tomato_mosaic_virus": {
+          description: "ಈ ವೈರಸ್ ಟೊಮೆಟೊ ಎಲೆಗಳಲ್ಲಿ ಹಸಿರು ಮತ್ತು ಹಳದಿ ಚುಕ್ಕೆಗಳನ್ನು ಉಂಟುಮಾಡುತ್ತದೆ.",
+          symptoms: "ಎಲೆಗಳಲ್ಲಿ ಹಳದಿ ಚುಕ್ಕೆಗಳು, ಬೆಳವಣಿಗೆ ಕುಂಠಿತ.",
+          treatment: "ರೋಗಬಾಧಿತ ಸಸ್ಯಗಳನ್ನು ತೆಗೆದುಹಾಕಿ, ಕೀಟ ನಿಯಂತ್ರಿಸಿ.",
+          pesticideBrand: "Confidor ಅಥವಾ Admire.",
+          weeklyPlan: "10 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+          monthlyPlan: "ಎರಡು ಬಾರಿ ಸಿಂಪಡಣೆ ಮಾಡಿ.",
+          dosage: "15 ಲೀಟರ್ ಪಂಪಿಗೆ 10 ಮಿಲಿ ಮಿಶ್ರಣ."
+        },
+        "Tomato_healthy": {
+          description: "ಟೊಮೆಟೊ ಸಸ್ಯ ಸಂಪೂರ್ಣ ಆರೋಗ್ಯಕರವಾಗಿದೆ, ಯಾವುದೇ ರೋಗ ಲಕ್ಷಣಗಳಿಲ್ಲ.",
+          symptoms: "ಹಸಿರು ಎಲೆಗಳು ಮತ್ತು ಉತ್ತಮ ಬೆಳವಣಿಗೆ.",
+          treatment: "ಯಾವುದೇ ಚಿಕಿತ್ಸೆ ಅಗತ್ಯವಿಲ್ಲ.",
+          pesticideBrand: "ಅಗತ್ಯವಿಲ್ಲ.",
+          weeklyPlan: "ಸಾಮಾನ್ಯ ನೀರಾವರಿ ಮತ್ತು ಫರ್ಟಿಲೈಸರ್.",
+          monthlyPlan: "ಆರ್ಗ್ಯಾನಿಕ್ ನ್ಯೂಟ್ರಿಯಂಟ್ ಬಳಸಿ.",
+          dosage: "ಅಗತ್ಯವಿಲ್ಲ."
+        }
+      };
+      return details[name] || {
+        description: "ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.",
+        symptoms: "-",
+        treatment: "-",
+        pesticideBrand: "-",
+        weeklyPlan: "-",
+        monthlyPlan: "-",
+        dosage: "-"
+      };
+    }
+  </script>
+</body>
+</html>

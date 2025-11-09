@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Modern Plant Disease Detection</title>
+    <style>
+        /* Modern CSS Variables for Theming */
+        :root {
+            /* Light Theme */
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --background-color: #ffffff;
+            --surface-color: #f8f9fa;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --border-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, #4CAF50, #45a049);
+            --gradient-secondary: linear-gradient(135deg, #2196F3, #1976D2);
+            --gradient-accent: linear-gradient(135deg, #FF9800, #F57C00);
+            --gradient-hero: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            
+            /* Spacing */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            
+            /* Shadows */
+            --shadow-sm: 0 2px 8px var(--shadow-color);
+            --shadow-md: 0 4px 16px var(--shadow-color);
+            --shadow-lg: 0 8px 32px var(--shadow-color);
+            --shadow-xl: 0 16px 48px var(--shadow-color);
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+        
+        [data-theme="dark"] {
+            /* Dark Theme */
+            --background-color: #121212;
+            --surface-color: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --border-color: #333333;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--background-color);
+            color: var(--text-primary);
+            transition: var(--transition-normal);
+            line-height: 1.6;
+        }
+        
+        /* Header with Theme Toggle */
+        .header {
+            background: var(--gradient-hero);
+            padding: var(--spacing-lg) 0;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            backdrop-filter: blur(10px);
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: var(--gradient-hero);
+            padding: var(--spacing-xl) 0;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-lg);
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: var(--spacing-lg);
+            opacity: 0.9;
+        }
+        
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl) var(--spacing-lg);
+        }
+        
+        /* Upload Area */
+        .upload-section {
+            background: var(--surface-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            border: 2px dashed var(--border-color);
+            text-align: center;
+            transition: var(--transition-normal);
+        }
+        
+        .upload-section:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .upload-title {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-primary);
+        }
+        
+        .upload-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        /* Modern Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--surface-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-normal);
+            border: 1px solid var(--border-color);
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+        
+        .card-badge {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .card-badge.severe {
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+        }
+        
+        .card-badge.moderate {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: white;
+        }
+        
+        .card-badge.mild {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+            color: white;
+        }
+        
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+        
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: var(--spacing-md);
+            }
+            
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">🌱 PlantGuard</div>
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="theme-icon">🌙</span> Toggle Theme
+            </button>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content fade-in-up">
+            <h1>AI-Powered Plant Disease Detection</h1>
+            <p>Upload a photo of your plant and get instant disease diagnosis with professional treatment recommendations</p>
+            <button class="btn btn-primary" onclick="scrollToUpload()">
+                🚀 Get Started
+            </button>
+        </div>
+    </section>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Upload Section -->
+        <section class="upload-section fade-in-up">
+            <div class="upload-icon">📸</div>
+            <h2 class="upload-title">Upload Plant Image</h2>
+            <p class="upload-subtitle">Drag & drop your image here or click to browse</p>
+            <div style="margin-bottom: var(--spacing-lg);">
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    📁 Choose File
+                </button>
+                <button class="btn btn-secondary" onclick="testPrediction()">
+                    🧪 Test Demo
+                </button>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(event)">
+            <div id="uploadProgress" style="display: none;">
+                <div class="loading"></div>
+                <span>Analyzing image...</span>
+            </div>
+        </section>
+        
+        <!-- Results Section -->
+        <section id="resultsSection" style="display: none;" class="fade-in-up">
+            <h2 style="margin-bottom: var(--spacing-lg); text-align: center;">Analysis Results</h2>
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Disease Detected</h3>
+                        <span class="card-badge severe" id="severityBadge">Severe</span>
+                    </div>
+                    <div class="card-body">
+                        <p id="diseaseName" style="font-size: 1.1rem; margin-bottom: var(--spacing-md);">Tomato Late Blight</p>
+                        <p id="diseaseDescription" style="color: var(--text-secondary); margin-bottom: var(--spacing-md);">
+                            A devastating fungal disease caused by Phytophthora infestans that can quickly destroy entire crops.
+                        </p>
+                        <div style="margin-bottom: var(--spacing-md);">
+                            <strong>Confidence:</strong> <span id="confidenceScore">95.7%</span>
+                        </div>
+                    </div>
+                    <div class="card-footer" style="display: flex; gap: var(--spacing-sm);">
+                        <button class="btn btn-outline">📚 Learn More</button>
+                        <button class="btn btn-primary">💊 Get Treatment</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Treatment Recommendations</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: var(--spacing-sm);">🌱 Remove infected plants immediately</li>
+                            <li style="margin-bottom: var(--spacing-sm);">💧 Apply copper fungicides</li>
+                            <li style="margin-bottom: var(--spacing-sm);">🌬️ Improve air circulation</li>
+                            <li style="margin-bottom: var(--spacing-sm);">🚫 Avoid overhead watering</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-secondary">📋 Full Treatment Plan</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Features Section -->
+        <section class="fade-in-up">
+            <h2 style="text-align: center; margin-bottom: var(--spacing-xl);">Why Choose PlantGuard?</h2>
+            <div class="grid grid-3">
+                <div class="card">
+                    <div style="text-align: center; margin-bottom: var(--spacing-md);">
+                        <span style="font-size: 3rem;">🤖</span>
+                    </div>
+                    <h3 style="margin-bottom: var(--spacing-sm);">AI-Powered</h3>
+                    <p style="color: var(--text-secondary);">Advanced machine learning algorithms for accurate disease detection</p>
+                </div>
+                
+                <div class="card">
+                    <div style="text-align: center; margin-bottom: var(--spacing-md);">
+                        <span style="font-size: 3rem;">⚡</span>
+                    </div>
+                    <h3 style="margin-bottom: var(--spacing-sm);">Instant Results</h3>
+                    <p style="color: var(--text-secondary);">Get diagnosis and treatment recommendations in seconds</p>
+                </div>
+                
+                <div class="card">
+                    <div style="text-align: center; margin-bottom: var(--spacing-md);">
+                        <span style="font-size: 3rem;">📱</span>
+                    </div>
+                    <h3 style="margin-bottom: var(--spacing-sm);">Mobile Friendly</h3>
+                    <p style="color: var(--text-secondary);">Works perfectly on all devices, from phones to computers</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <script>
+        // Theme Toggle Functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            const currentTheme = html.getAttribute('data-theme');
+            
+            if (currentTheme === 'light') {
+                html.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                html.setAttribute('data-theme', 'light');
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+        
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('theme-icon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+        
+        // File Upload Handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                showUploadProgress();
+                // Simulate processing time
+                setTimeout(() => {
+                    hideUploadProgress();
+                    showResults();
+                }, 2000);
+            }
+        }
+        
+        // Test Demo Function
+        function testPrediction() {
+            showUploadProgress();
+            setTimeout(() => {
+                hideUploadProgress();
+                showResults();
+            }, 1500);
+        }
+        
+        // Show/Hide Upload Progress
+        function showUploadProgress() {
+            document.getElementById('uploadProgress').style.display = 'block';
+        }
+        
+        function hideUploadProgress() {
+            document.getElementById('uploadProgress').style.display = 'none';
+        }
+        
+        // Show Results
+        function showResults() {
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Scroll to Upload Section
+        function scrollToUpload() {
+            document.querySelector('.upload-section').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Add smooth scroll behavior
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+

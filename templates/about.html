@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Plant Disease Detection AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #28a745;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin: 20px;
+            padding: 40px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+        }
+        
+        .nav-buttons {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn-nav {
+            background: var(--primary-color);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-nav:hover {
+            background: var(--success-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            color: white;
+            text-decoration: none;
+        }
+        
+        .content-section {
+            background: var(--light-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .content-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .tech-item {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .tech-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .disease-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .disease-list li {
+            background: white;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .disease-category {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: var(--secondary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .content-section {
+                padding: 20px;
+            }
+            
+            .tech-stack {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="main-container">
+                    <!-- Header -->
+                    <div class="header">
+                        <h1><i class="fas fa-info-circle"></i> About Plant Disease Detection AI</h1>
+                        <p>Learn more about our advanced AI-powered plant disease detection system</p>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="nav-buttons">
+                        <a href="/" class="btn btn-nav">
+                            <i class="fas fa-home"></i> Back to Home
+                        </a>
+                        <a href="/api/classes" class="btn btn-nav" target="_blank">
+                            <i class="fas fa-list"></i> View All Diseases
+                        </a>
+                    </div>
+
+                    <!-- How It Works -->
+                    <div class="content-section">
+                        <h3><i class="fas fa-cogs"></i> How It Works</h3>
+                        <p>Our plant disease detection system uses state-of-the-art deep learning technology to analyze plant images and identify various diseases with high accuracy. Here's how it works:</p>
+                        
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-upload fa-2x text-primary"></i>
+                                </div>
+                                <h6>1. Upload Image</h6>
+                                <p class="small">Upload a clear image of a plant leaf or affected area</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-brain fa-2x text-primary"></i>
+                                </div>
+                                <h6>2. AI Analysis</h6>
+                                <p class="small">Our neural network analyzes the image for disease patterns</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="mb-3">
+                                    <i class="fas fa-chart-line fa-2x text-primary"></i>
+                                </div>
+                                <h6>3. Get Results</h6>
+                                <p class="small">Receive detailed diagnosis with treatment recommendations</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technology Stack -->
+                    <div class="content-section">
+                        <h3><i class="fas fa-microchip"></i> Technology Stack</h3>
+                        <p>Built with cutting-edge technologies for optimal performance and accuracy:</p>
+                        
+                        <div class="tech-stack">
+                            <div class="tech-item">
+                                <div class="tech-icon">
+                                    <i class="fab fa-python"></i>
+                                </div>
+                                <div>Python</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">
+                                    <i class="fas fa-brain"></i>
+                                </div>
+                                <div>TensorFlow</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">
+                                    <i class="fas fa-flask"></i>
+                                </div>
+                                <div>Flask</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">
+                                    <i class="fas fa-network-wired"></i>
+                                </div>
+                                <div>CNN</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">
+                                    <i class="fab fa-html5"></i>
+                                </div>
+                                <div>HTML5</div>
+                            </div>
+                            <div class="tech-item">
+                                <div class="tech-icon">
+                                    <i class="fab fa-css3-alt"></i>
+                                </div>
+                                <div>CSS3</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Supported Diseases -->
+                    <div class="content-section">
+                        <h3><i class="fas fa-leaf"></i> Supported Plant Diseases</h3>
+                        <p>Our AI model can detect various diseases across multiple plant types:</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="disease-category">🍅 Tomato Plants</h6>
+                                <ul class="disease-list">
+                                    <li>Bacterial Spot</li>
+                                    <li>Early Blight</li>
+                                    <li>Late Blight</li>
+                                    <li>Leaf Mold</li>
+                                    <li>Septoria Leaf Spot</li>
+                                    <li>Spider Mites</li>
+                                    <li>Target Spot</li>
+                                    <li>Yellow Leaf Curl Virus</li>
+                                    <li>Mosaic Virus</li>
+                                    <li>Healthy (No Disease)</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="disease-category">🥔 Potato Plants</h6>
+                                <ul class="disease-list">
+                                    <li>Early Blight</li>
+                                    <li>Late Blight</li>
+                                    <li>Healthy (No Disease)</li>
+                                </ul>
+                                
+                                <h6 class="disease-category">🫑 Bell Pepper Plants</h6>
+                                <ul class="disease-list">
+                                    <li>Bacterial Spot</li>
+                                    <li>Healthy (No Disease)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Information -->
+                    <div class="content-section">
+                        <h3><i class="fas fa-chart-bar"></i> Model Information</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Architecture</h6>
+                                <p>Convolutional Neural Network (CNN) with data augmentation</p>
+                                
+                                <h6>Input Size</h6>
+                                <p>64x64 pixels RGB images</p>
+                                
+                                <h6>Training Data</h6>
+                                <p>PlantVillage dataset with thousands of plant images</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Performance</h6>
+                                <p>High accuracy across multiple disease categories</p>
+                                
+                                <h6>Processing Time</h6>
+                                <p>Real-time analysis (typically under 5 seconds)</p>
+                                
+                                <h6>Model Size</h6>
+                                <p>Optimized for efficient deployment</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Use Cases -->
+                    <div class="content-section">
+                        <h3><i class="fas fa-users"></i> Use Cases</h3>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6><i class="fas fa-user-tie text-primary"></i> Farmers</h6>
+                                <p>Early detection of crop diseases to prevent yield loss</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6><i class="fas fa-home text-primary"></i> Gardeners</h6>
+                                <p>Monitor home gardens and identify plant health issues</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6><i class="fas fa-graduation-cap text-primary"></i> Researchers</h6>
+                                <p>Study plant pathology and disease patterns</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="footer">
+                        <p>&copy; 2024 Plant Disease Detection AI. Built with ❤️ and TensorFlow.</p>
+                        <p class="small">This system is designed for educational and research purposes. For commercial agricultural decisions, please consult with certified plant pathologists.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
+

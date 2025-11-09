@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Webcam Capture - Plant Disease Detection</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --text: #e9f1f7;
+      --accent: #2dd4bf;
+      --accent-2: #60a5fa;
+      --danger: #ef4444;
+    }
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+    .container { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+    .header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    .header h2 { margin: 0; font-size: 28px; font-weight: 700; }
+    .header p { margin: 0; opacity: 0.85; }
+    .card { background: var(--card-bg); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 800px) { .row { grid-template-columns: 1fr; } }
+    video, canvas, img { width: 100%; border-radius: 12px; background: #0b1220; border: 1px solid rgba(255,255,255,0.1); }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+    .btn { padding: 10px 16px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: var(--accent); color: #053133; }
+    .btn-secondary { background: var(--accent-2); color: #061625; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result { margin-top: 16px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); }
+    .loader { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); backdrop-filter: blur(2px); align-items: center; justify-content: center; z-index: 1000; }
+    .spinner { width: 54px; height: 54px; border: 6px solid rgba(255,255,255,0.25); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+    .loader-text { margin-top: 12px; color: #fff; font-weight: 600; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .flash { animation: flashAnim 180ms ease-in-out; }
+    @keyframes flashAnim { 
+      0% { filter: brightness(1); } 
+      50% { filter: brightness(2); } 
+      100% { filter: brightness(1); } 
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" id="loader">
+    <div class="card" style="text-align: center; padding: 24px;">
+      <div class="spinner"></div>
+      <div class="loader-text">Processing image…</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header">
+      <h2>📷 Webcam Capture</h2>
+      <p>Capture a leaf image and get instant prediction.</p>
+    </div>
+
+    <div class="controls">
+      <button id="startBtn" class="btn btn-primary">🎥 Start Camera</button>
+      <button id="stopBtn" class="btn btn-danger" disabled>⏹️ Stop Camera</button>
+      <button id="captureBtn" class="btn btn-secondary" disabled>📸 Capture & Predict</button>
+      <a href="/" class="btn" style="background: transparent; border: 1px solid rgba(255,255,255,0.2);">⟵ Back to Home</a>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <video id="video" autoplay playsinline></video>
+      </div>
+      <div class="card">
+        <canvas id="canvas" style="display:none;"></canvas>
+        <img id="preview" alt="Captured image preview" />
+        <div id="result" class="result" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BACKEND = window.BACKEND || 'http://localhost:5000';
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const preview = document.getElementById('preview');
+    const result = document.getElementById('result');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const captureBtn = document.getElementById('captureBtn');
+    const loader = document.getElementById('loader');
+
+    let mediaStream = null;
+
+    async function startCamera() {
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        video.srcObject = mediaStream;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        captureBtn.disabled = false;
+      } catch (err) {
+        alert('Camera access failed: ' + err.message);
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      video.srcObject = null;
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      captureBtn.disabled = true;
+    }
+
+    async function captureAndPredict() {
+      document.body.classList.add('flash');
+      setTimeout(() => document.body.classList.remove('flash'), 200);
+
+      const width = video.videoWidth || 640;
+      const height = video.videoHeight || 480;
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, width, height);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      preview.src = dataUrl;
+
+      loader.style.display = 'flex';
+      startBtn.disabled = true;
+      stopBtn.disabled = true;
+      captureBtn.disabled = true;
+
+      const payload = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ imageData: dataUrl }) };
+
+      try {
+        let res = await fetch(BACKEND + '/api/webcam/upload', payload);
+        if (!res.ok) {
+          try { const errJson = await res.json(); throw new Error(errJson.error || 'Upload failed'); }
+          catch { throw new Error('Network/CORS issue on explicit backend, retrying...'); }
+        }
+        let json = await res.json();
+
+        if (!json || json.ok === false) {
+          res = await fetch('/api/webcam/upload', payload);
+          json = await res.json();
+        }
+        if (!json.ok) throw new Error(json.error || 'Upload failed');
+
+        const pred = json.prediction;
+        result.style.display = 'block';
+        result.innerHTML = `
+          <strong>Prediction:</strong> ${pred.class}<br/>
+          <strong>Confidence:</strong> ${pred.confidence}%<br/>
+          <strong>Image URL:</strong> <a href="${json.url}" target="_blank">${json.url}</a><br/>
+          <hr/>
+          <strong>${pred.disease_info.name}</strong><br/>
+          ${pred.disease_info.description}<br/>
+          <em>Severity:</em> ${pred.disease_info.severity}<br/>
+          <em>Treatment:</em> ${pred.disease_info.treatment}
+        `;
+
+        if (json.voice && json.voice.audio_url) {
+          const audioPlayer = document.createElement('audio');
+          audioPlayer.controls = true;
+          audioPlayer.src = json.voice.audio_url;
+          audioPlayer.style.marginTop = '10px';
+          audioPlayer.style.width = '100%';
+          const audioSection = document.createElement('div');
+          audioSection.innerHTML = '<hr/><strong>ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ:</strong><br/>';
+          audioSection.appendChild(audioPlayer);
+          result.appendChild(audioSection);
+          setTimeout(() => audioPlayer.play().catch(() => {}), 500);
+        }
+      } catch (err) {
+        result.style.display = 'block';
+        result.innerHTML = `
+          <strong style="color:#ffb4b4;">Prediction failed:</strong> ${err.message}<br/>
+          <small>Tip: ensure Flask is running on <code>http://localhost:5000</code>.</small>
+        `;
+        alert('Prediction error: ' + err.message);
+      } finally {
+        loader.style.display = 'none';
+        startBtn.disabled = !mediaStream;
+        stopBtn.disabled = !mediaStream;
+        captureBtn.disabled = !mediaStream;
+      }
+    }
+
+    startBtn.addEventListener('click', startCamera);
+    stopBtn.addEventListener('click', stopCamera);
+    captureBtn.addEventListener('click', captureAndPredict);
+  </script>
+</body>
+</html>

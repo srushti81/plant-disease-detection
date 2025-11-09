@@ -1,0 +1,5 @@
+Disease: Tomato_Bacterial_spot
+Confidence: 50.57%
+Description: Information not available
+Symptoms: Not specified
+Treatment: Consult with a plant disease expert

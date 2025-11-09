@@ -1,0 +1,22 @@
+{
+  "total_classes": 21,
+  "crops": {
+    "Bell Peppers": 5,
+    "Potatoes": 6,
+    "Tomatoes": 10
+  },
+  "recommended_images_per_class": 100,
+  "total_images_needed": 2100,
+  "image_formats": [
+    "jpg",
+    "jpeg",
+    "png"
+  ],
+  "image_size": "64x64 pixels",
+  "notes": [
+    "Place training images in respective class folders",
+    "Aim for 100+ images per class for best results",
+    "Ensure images are clear and show the disease clearly",
+    "Balance healthy vs diseased images"
+  ]
+}

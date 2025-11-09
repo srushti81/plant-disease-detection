@@ -1,0 +1,5 @@
+Disease: Tomato_Early_blight
+Confidence: 86.1%
+Description: Information not available
+Symptoms: Not specified
+Treatment: Consult with a plant disease expert

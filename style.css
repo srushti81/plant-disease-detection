@@ -1,0 +1,50 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #d6f5d6, #a8e6a1);
+    text-align: center;
+    color: #034b03;
+    padding: 20px;
+}
+
+.container {
+    background: #fff;
+    margin: 40px auto;
+    border-radius: 20px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    padding: 30px;
+    width: 60%;
+}
+
+.subtitle {
+    color: #2d5f2e;
+    margin-bottom: 20px;
+}
+
+.upload-section input[type="file"] {
+    margin-bottom: 10px;
+}
+
+button {
+    margin: 10px;
+    padding: 10px 20px;
+    background-color: #1d8c1d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 16px;
+}
+
+button:hover {
+    background-color: #146e14;
+    transform: scale(1.05);
+}
+
+.result-box {
+    background: #f0fff0;
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    font-size: 18px;
+}
